@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "test": "cd testing && mvnw test",
     "test:qr": "cd testing && mvn test -Dtest=QrDownloadTests",
-    "mcp:browser": "npx -y @playwright/mcp@0.0.86 --isolated --browser msedge --codegen java --no-webmcp --allowed-origins \"http://127.0.0.1:*;http://localhost:*\" --output-dir testing/target/mcp --port 8931"
+    "mcp:browser": "npx -y @playwright/mcp@0.0.86 --isolated --browser chromium --codegen java --no-webmcp --allowed-origins \"http://127.0.0.1:*;http://localhost:*\" --output-dir testing/target/mcp --port 8931"
   },
   "dependencies": {
     "@radix-ui/react-navigation-menu": "^1.4.1",

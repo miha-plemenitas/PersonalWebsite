@@ -55,7 +55,7 @@ For agent-based locator repair, start the shared browser service:
 npm run mcp:browser
 ```
 
-This starts Playwright MCP in a visible Edge browser on port 8931. Any MCP-compatible agent can connect to `http://127.0.0.1:8931/mcp`. See `testing/WORKFLOW.md` section 6 for connection instructions per agent.
+This starts Playwright MCP in a visible Chromium browser on port 8931. Any MCP-compatible agent can connect to `http://127.0.0.1:8931/mcp`. See `testing/WORKFLOW.md` for connection instructions.
 
 ## Self-healing (locator repair)
 
@@ -73,7 +73,7 @@ See `testing/WORKFLOW.md` section 5 for full details.
 ## Scenario edits and locator repair
 
 1. For a rewrite, preserve the original expected behavior and make its steps and data explicit. For a correction or new scenario, document the approved behavior first and use the scenario template.
-2. For a locator failure, reproduce it with the single Java test. The testing agent can inspect the loopback test URL using the shared browser service in isolated Edge.
+2. For a locator failure, reproduce it with the single Java test. The testing agent can inspect the loopback test URL using the shared browser service in isolated Chromium.
 3. Verify the intended element and update the Java page object. Prefer exact role/name or label; use a stable test ID or scoped XPath when necessary. Rerun the same test and review the diff.
 4. If the right control works but the resulting payload or business value is wrong, leave the test red. Never add fallback selectors, retries, or weaker assertions merely to get a pass.
 

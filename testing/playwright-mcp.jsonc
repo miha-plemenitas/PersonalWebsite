@@ -4,7 +4,7 @@
   "description": "Shared Playwright MCP browser service for local test investigation. Agent-neutral: any MCP client can connect to it.",
   "command": [
     "cmd.exe", "/c", "npx", "-y", "@playwright/mcp@0.0.86",
-    "--isolated", "--browser", "msedge", "--codegen", "java",
+    "--isolated", "--browser", "chromium", "--codegen", "java",
     "--no-webmcp", "--allowed-origins", "http://127.0.0.1:*;http://localhost:*",
     "--output-dir", "testing/target/mcp"
   ],

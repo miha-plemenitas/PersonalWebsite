@@ -1,396 +1,131 @@
-# Testing Workflow — Agent-Neutral
+# Test workflow
 
-This document is the single source of truth for how to write, run, and repair tests in this project. Any agent (Claude, Codex, OpenCode, or a human developer) can follow these instructions. No agent-specific terminology is used.
+Use this guide for everyday test work: running tests, adding a test, or investigating a failure.
 
----
+## What the tools do
 
-## 1. What this project contains
+- **Playwright Java + TestNG** run the automated tests.
+- **Playwright MCP** is an optional browser service for an agent to inspect the live local site, mainly when a locator fails. It does not run the Java tests.
+- **Scenarios** describe expected behavior. **Page objects** hold browser actions and locators. **Test classes** perform steps and assertions.
 
-```
-testing/
-  pom.xml                    Java 17 + TestNG + Playwright + Allure + ZXing
-  mvnw.cmd                   Maven Wrapper (no global Maven needed)
-  WORKFLOW.md                This file — read first
-  AGENTS.md                  Scope and rules for the testing agent
-  README.md                  Quick start and run commands
-  scenarios/                 One Markdown file per test case (source of truth)
-  src/test/java/website/testing/   Page objects and test classes
-```
+## Starting from scratch as a new agent
 
-- **Scenarios** are Markdown files in `testing/scenarios/` with a stable ID.
-- **Page objects** in `testing/src/test/java/website/testing/` contain locators and actions.
-- **Test classes** contain TestNG `@Test` methods with Allure steps and assertions.
-- **The Java suite runs independently** of any browser service or agent.
+Before changing tests, get oriented in this order:
 
----
+1. Read `testing/AGENTS.md` for the safety rules and `testing/README.md` for a quick setup overview.
+2. Read this workflow, then open the relevant scenario in `testing/scenarios/`.
+3. Find the matching Java test and page object under `testing/src/test/java/website/testing/`. Use them as the working example for browser setup, assertions, locators, and cleanup.
+4. Check `testing/pom.xml` for Java test dependencies and `package.json` for the commands this project actually provides.
+5. Start the site and run the relevant existing test before making changes. This confirms the environment works and gives you a baseline.
 
-## 2. Starting the website
+When adding a test, first agree on the user-visible behavior and test data. Write the scenario, then implement its page object and TestNG test by following the nearest existing example. Keep the scenario ID consistent across the scenario and Allure label. Run the new test, then related tests, and report what passed or failed.
+
+If setup fails, check that Node.js/npm and JDK 17 are available, install npm dependencies with `npm ci`, and install Playwright Chromium using the command in the setup section of `testing/REPLICATION-GUIDE.md`. Do not invent new scripts or configuration before checking the existing files listed above.
+
+## Run tests
+
+From the repository root, start the site in one terminal:
 
 ```powershell
 npm run dev
 ```
 
-The website starts at `http://127.0.0.1:3000`. For Stamp tests (which need a synthetic Google client ID):
+For tests that need the synthetic Stamp client ID, start it with:
 
 ```powershell
 npm run dev:test
 ```
 
----
-
-## 3. Running tests
-
-| Command | What it does |
-|---|---|
-| `npm test` | Run all tests (headless) |
-| `npm run test:qr` | Run only QR tests |
-| `cd testing && mvn -Dtest=QrDownloadTests test` | Run a single test class |
-| `cd testing && mvn -Dtest=QrDownloadTests -Dheaded=true test` | Run in headed mode (visible browser) |
-| `cd testing && allure generate .\target\allure-results --clean -o .\target\allure-report` | Generate Allure HTML report |
-
----
-
-## 4. Writing a new test
-
-### Step 1: Write the scenario
-
-Create `testing/scenarios/{ID}.md` using `TEMPLATE.md` as a starting point:
-
-```markdown
-# AREA-000 — Scenario name
-
-## Preconditions
-- State the starting page, account state, fixture, and date if relevant.
-
-## Test data
-- List exact input values and expected calculations.
-
-## Steps
-| Action | Expected result |
-|---|---|
-| Describe an action observable by the user. | Describe an observable result. |
-
-## Automation
-- Java test: `ClassName#methodName`
-- Allure scenario label: `AREA-000`
-```
-
-### Step 2: Create the page object
-
-Create `testing/src/test/java/website/testing/{Name}.java`:
-
-```java
-final class MyPage {
-    private final Page page;
-    private final Locator myButton;
-
-    MyPage(Page page) {
-        this.page = page;
-        myButton = page.getByRole(AriaRole.BUTTON,
-                new Page.GetByRoleOptions().setName("My Button").setExact(true));
-    }
-
-    void open() { page.navigate("/my-page"); }
-    void clickButton() { myButton.click(); }
-    void expectButtonEnabled() { assertThat(myButton).isEnabled(); }
-}
-```
-
-### Step 3: Create the test class
-
-Create `testing/src/test/java/website/testing/{Name}Tests.java`:
-
-```java
-public class MyPageTests {
-    private Page page;
-    private MyPage myPage;
-
-    @BeforeMethod
-    public void setUp() {
-        Playwright playwright = Playwright.create();
-        Browser browser = playwright.chromium().launch(
-            new BrowserType.LaunchOptions().setHeadless(
-                !Boolean.parseBoolean(System.getProperty("headed", "false"))));
-        BrowserContext context = browser.newContext(
-            new Browser.NewContextOptions().setBaseURL(
-                System.getProperty("website.baseUrl", "http://127.0.0.1:3000")));
-        page = context.newPage();
-        myPage = new MyPage(page);
-    }
-
-    @AfterMethod
-    public void tearDown() { /* close page, context, browser, playwright */ }
-
-    @Test
-    public void myTest() {
-        Allure.label("scenario", "AREA-000");
-        Allure.step("Open the page", () -> myPage.open());
-        Allure.step("Verify button", () -> myPage.expectButtonEnabled());
-    }
-}
-```
-
-### Step 4: Run and verify
+Then, in another terminal, run:
 
 ```powershell
-npm run test:qr   # or: cd testing && mvn -Dtest=MyPageTests test
+npm test
 ```
 
----
+Useful alternatives:
 
-## 5. Self-healing (locator repair)
+| Goal | Command |
+|---|---|
+| Run QR tests | `npm run test:qr` |
+| Run one Java test class | `cd testing; .\mvnw.cmd -Dtest=ClassName test` |
+| Show the browser while a test runs | Add `-Dheaded=true` to the Maven command |
+| Generate an Allure report (if Allure CLI is installed) | `cd testing; allure generate .\target\allure-results --clean -o .\target\allure-report` |
 
-### Rule: The live page is the source of truth, NOT the application source code
+The test suite launches its own Chromium browser. Start the website first; the Java tests do not need Playwright MCP.
 
-When a locator breaks:
+## Scenario and test tasks
 
-1. **Reproduce the failure** — run the test, confirm it fails at the locator
-2. **Inspect the live page** — use Playwright MCP to navigate to the local page and take a snapshot
-3. **Do NOT read or search application source code** to find selectors
-4. **Find the correct element** — by its role, name, label, or text in the snapshot
-5. **Update the page object** — replace the broken locator with the correct one
-6. **Rerun the test** — confirm it passes
-7. **Verify the diff** — only the locator line should change
+The testing agent is responsible for these related tasks:
 
-### Locator priority (prefer in this order)
+### Rewrite an existing scenario
 
-1. `getByRole(AriaRole.BUTTON, new GetByRoleOptions().setName("...").setExact(true))`
-2. `getByLabel("...", new GetByLabelOptions().setExact(true))`
-3. `getByText("...", new GetByTextOptions().setExact(true))`
-4. `locator("css=...")` — when role/name/label are unavailable
-5. `locator("xpath=...")` — last resort
+- Keep its stable ID and preserve the approved user-visible behavior.
+- Make the preconditions, test data, actions, and expected results clear and specific.
+- Keep implementation details and locators out of the scenario.
+- Check that its linked Java test still represents the same behavior. Update the test only if needed to reflect the scenario, and do not silently change the approved behavior.
 
-### What NOT to do
+### Correct an existing scenario
 
-- Do not read app source code to find selectors
-- Do not use positional selectors (nth-child, index-based)
-- Do not change assertions to make a test pass
-- Do not skip or disable tests
-- Do not add retries or sleep calls
-- Do not modify app code to fix a test
-- If the control works but the result is wrong → leave test red, report product bug
+- Fix inaccurate, incomplete, or contradictory wording while preserving the intended behavior and ID.
+- Compare the correction with the linked automated test so the two remain consistent.
+- If the intended behavior is uncertain or the correction would change expected behavior, ask for clarification instead of guessing.
 
-### Self-healing drill (demonstrated)
+### Write a new scenario
 
-1. Break locator: change role locator to `xpath=//button[@id='legacy-qr-download']`
-2. Run test → fails: `waiting for locator`
-3. Agent uses Playwright MCP → snapshot → finds `button "Download PNG" [ref=e42]`
-4. Agent repairs → restores role/name locator (NOT by reading app code)
-5. Test passes
-6. `git diff` → only the locator line changed
+- Confirm the expected user-visible behavior and test data first. Ask for clarification if requirements are missing or ambiguous.
+- Create a file in `testing/scenarios/` using `TEMPLATE.md`.
+- Assign a unique stable ID. Include preconditions, exact test data where relevant, observable action/expected-result steps, and the planned Java test reference.
+- Describe behavior, not selectors or implementation details.
 
----
+### Write or update an automated test from a scenario
 
-## 6. Starting the browser investigation service
+- Use the scenario as the behavioral specification; do not invent or weaken expected results.
+- Find the closest existing Java test and page object, and follow their setup, isolation, cleanup, and naming patterns.
+- Put locators and browser actions in the page object; put test steps and assertions in the TestNG test.
+- Use the same scenario ID in the scenario file and the test's Allure label.
+- Run the focused test, then related tests when relevant. Report failures honestly.
 
-The Java test suite does NOT use this service. It runs Playwright Java independently. This service is only for agents to inspect the live page.
+For any of these tasks, review the diff and keep it limited to the requested scenario and test work. A scenario-only edit does not require changing a test unless the test no longer matches the approved scenario.
+
+### Useful file outlines
+
+- `testing/scenarios/TEMPLATE.md` — outline for a scenario: ID/title, preconditions, test data, action/expected-result steps, and automation reference.
+- `testing/src/test/java/website/testing/*Page.java` — page object outline: page reference, locators, navigation, user actions, and focused expectations.
+- `testing/src/test/java/website/testing/*Tests.java` — test outline: create an isolated browser context, create the page object, execute readable steps, assert results, and close resources.
+- `testing/src/test/java/website/testing/*Fixture.java` — optional outline for deterministic mocks of external services.
+
+Follow the nearest existing test and page object when adding files; they contain the project's working Java setup and conventions.
+
+## Investigate a locator failure
+
+1. Run the specific failing test and confirm it fails at the locator.
+2. If the failure is a locator issue, inspect the live local page with Playwright MCP. Use a page snapshot to identify the control by role/name, label, or text.
+3. Do not search application source code for selectors. The rendered page is the source of truth for a locator.
+4. Update the page object's locator, preferring an exact role/name or label. Use CSS only when semantic locators are not available; XPath is a last resort.
+5. Rerun the same test and relevant related tests. Check that the change is limited to the intended locator.
+6. Report the old locator, new locator, and test result.
+
+If the control works but its result is wrong, leave the test failing and report the product issue. Do not change assertions, add retries or sleeps, skip the test, or modify application behavior to make it pass.
+
+### Start Playwright MCP when needed
+
+Start the site first, then run this from the repository root in another terminal:
 
 ```powershell
 npm run mcp:browser
 ```
 
-This starts Playwright MCP in a visible Edge browser on port 8931. Any MCP-compatible agent can connect.
+The service opens an isolated, visible Playwright Chromium browser on port `8931`. Connect an MCP-compatible client to:
 
-### Connecting agents
-
-**Claude Code:**
-```powershell
-claude mcp add --transport http playwright http://127.0.0.1:8931/mcp
+```text
+http://127.0.0.1:8931/mcp
 ```
 
-**Codex:**
-```powershell
-codex mcp add playwright --url http://127.0.0.1:8931/mcp
-```
+The service is for local investigation only; the Java test runner uses its own browser. Its launch command is in `package.json`; `testing/playwright-mcp.jsonc` documents the shared configuration.
 
-**Any other MCP client:** Connect to `http://127.0.0.1:8931/mcp`
+## When a test is done
 
-### Agent instruction template
-
-Give any agent this instruction:
-
-> Read `testing/WORKFLOW.md`. Run the QR test (`npm run test:qr`). If its locator fails, use Playwright MCP to inspect the live page at `http://127.0.0.1:3000/toolbox/qr-code-generator`, identify the correct control by its role/name, repair the locator in the page object, and rerun the test. Do not read application source code to find selectors. Report the old locator, new locator, and test result.
-
----
-
-## 7. Definition of done
-
-A test is complete when:
-
-- [ ] Scenario file exists in `testing/scenarios/` with stable ID
-- [ ] Java test class exists with matching scenario ID as Allure label
-- [ ] Test passes locally with `mvn test`
-- [ ] Test is deterministic (no flaky failures on 3 consecutive runs)
-- [ ] Test uses isolated browser context (no shared state)
-- [ ] Test doesn't depend on real external services (mocked)
-- [ ] Allure report shows the scenario ID, steps, and pass status
-- [ ] Locator uses role/name/label (not positional or fragile selectors)
-- [ ] `git diff` is minimal (only test files changed)
-
----
-
-## 8. Flow
-
-```
-1. Write scenario (Markdown, stable ID)
-2. Implement page object (locators + actions)
-3. Implement test class (TestNG + Allure steps + assertions)
-4. Run test locally → verify pass
-5. Commit to Git
-6. (Future) Publish scenario to Azure Test Plans
-7. (Future) Run in CI pipeline
-8. (Future) Update Azure test point with result
-```
-
-### For locator repair:
-
-```
-1. Test fails → identify locator failure
-2. Reproduce with single test
-3. Inspect page via Playwright MCP (snapshot)
-4. Repair locator in page object
-5. Rerun test → verify pass
-6. Review diff → only locator changed
-7. Commit
-```
-
----
-
-## 9. Synthetic fixtures (Stamp tests)
-
-- Mock Google OAuth script, Drive API, and Sheets API using Playwright's `context.route()`
-- Use fictional data (fake email, fake spreadsheet, fake timecard rows)
-- Block all non-localhost requests to prevent real API calls
-- Freeze the clock with `page.clock().setFixedTime(...)` for deterministic date-based tests
-- Use `ServiceWorkerPolicy.BLOCK` to prevent service worker interference
-
----
-
-## 10. Jenkins CI implementation
-
-### Prerequisites
-
-- Jenkins with Pipeline plugin
-- Maven (or use Maven Wrapper from repo)
-- Node.js 22.x
-- JDK 17
-- Playwright Chromium (install via `mvn exec:java`)
-
-### Jenkinsfile (in repo root)
-
-```groovy
-pipeline {
-    agent any
-    tools {
-        jdk 'JDK17'
-        nodejs 'Node22'
-    }
-    stages {
-        stage('Install dependencies') {
-            steps { sh 'npm ci' }
-        }
-        stage('Build website') {
-            steps { sh 'npm run build' }
-        }
-        stage('Start website') {
-            steps {
-                sh 'npm run dev &'
-                sh 'sleep 10'
-            }
-        }
-        stage('Run tests') {
-            steps { sh 'npm test' }
-        }
-        stage('Publish Allure') {
-            steps {
-                allure([
-                    includeProperties: false,
-                    jdk: '',
-                    properties: [],
-                    reportBuildPolicy: 'ALWAYS',
-                    results: [[path: 'testing/target/allure-results']]
-                ])
-            }
-        }
-    }
-    post {
-        always {
-            junit 'testing/target/surefire-reports/*.xml'
-        }
-    }
-}
-```
-
-### Key Jenkins plugins needed
-
-- Pipeline, Allure Jenkins Plugin, JUnit, NodeJS, JDK
-
-### Environment variables for Jenkins
-
-- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — set to synthetic value for Stamp tests
-- `website.baseUrl` — set to `http://localhost:3000`
-
----
-
-## 11. Azure DevOps integration
-
-### Reading scenarios from Azure Test Plans
-
-Use the Azure DevOps MCP server or REST API to:
-- List test plans, suites, and cases
-- Get a single test case by ID
-
-### Writing/editing scenarios in Azure
-
-Use the Azure DevOps MCP server:
-- Create test case
-- Update test case steps
-
-### Bulk import/export
-
-- Export: Test Plans → select suite → Export to CSV/XLSX
-- Import: Test Plans → select suite → Import from CSV/XLSX
-- Reimporting with matching ID **replaces all steps** — always export first
-
-### Linking Git to Azure
-
-- Store scenario ID in both the Markdown file and the Azure test case
-- Java test uses `Allure.label("scenario", "QR-001")` to link
-- CI publishes JUnit results; associate with Azure test point separately
-
-### Recommended workflow for Azure
-
-1. Start with CSV export/import — lowest barrier, no MCP needed
-2. Move to MCP — use Azure DevOps MCP for read/write/test case management
-3. Use Git as source of truth — scenarios in Git, sync to Azure via MCP or bulk import
-4. Publish results — CI publishes JUnit to Azure Test Plans via build association
-
-### Azure DevOps MCP setup
-
-Connect to your Azure DevOps organization's MCP endpoint. Authenticate via OAuth when prompted. Use your client's MCP management command to verify the connection.
-
----
-
-## 12. Agent-neutral configuration
-
-### Shared browser config
-
-The file `testing/playwright-mcp.jsonc` contains the shared Playwright MCP configuration. It is not tied to any specific agent. Any MCP-compatible client can read it and connect to the browser service started by `npm run mcp:browser`.
-
-### Why not opencode.jsonc?
-
-The `opencode.jsonc` file was originally used to register Playwright MCP with OpenCode specifically. To make the workflow agent-neutral:
-
-1. The shared config lives in `testing/playwright-mcp.jsonc`
-2. The browser service is started with `npm run mcp:browser`
-3. Any agent connects to `http://127.0.0.1:8931/mcp`
-4. The `opencode.jsonc` file is kept for backward compatibility but is not required
-
-### Agent instruction files
-
-Instead of agent-specific instruction files, use:
-- `testing/WORKFLOW.md` — comprehensive workflow (this file)
-- `testing/AGENTS.md` — scope and rules for the testing agent
-- `testing/README.md` — quick start
-
-Any agent can read these files and follow the instructions. No OpenCode-specific terminology is used.
+- The scenario and Java test describe the same behavior and share the same ID.
+- The relevant tests pass, or any remaining product failure is clearly reported.
+- Test data and external-service behavior are isolated and synthetic.
+- The diff contains only changes needed for the task.
