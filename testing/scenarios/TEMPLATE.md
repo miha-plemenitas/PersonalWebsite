@@ -18,7 +18,7 @@
 
 ## Automation
 
-- Java test: `ClassName#methodName`
+- TypeScript test: `testing/tests/{name}.spec.ts`
 - Allure scenario label: `AREA-000`
 
-Keep implementation details and selectors in Java, not in this scenario.
+Keep implementation details and selectors in TypeScript page objects and fixtures, not in this scenario.

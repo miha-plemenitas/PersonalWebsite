@@ -4,7 +4,7 @@
   "description": "Shared Playwright MCP browser service for local test investigation. Agent-neutral: any MCP client can connect to it.",
   "command": [
     "cmd.exe", "/c", "npx", "-y", "@playwright/mcp@0.0.86",
-    "--isolated", "--browser", "chromium", "--codegen", "java",
+    "--isolated", "--browser", "chromium", "--codegen", "typescript",
     "--no-webmcp", "--allowed-origins", "http://127.0.0.1:*;http://localhost:*",
     "--output-dir", "testing/target/mcp"
   ],
@@ -15,6 +15,6 @@
     "Start with: npm run mcp:browser",
     "Connect Claude Code: claude mcp add --transport sse playwright http://localhost:8931/",
     "Connect Codex: codex mcp add playwright --url http://localhost:8931/",
-    "The Java test suite (mvn test) does NOT use this server. It runs Playwright Java independently."
+    "The TypeScript Playwright Test suite does NOT use this server. It launches its own Chromium browser."
   ]
 }

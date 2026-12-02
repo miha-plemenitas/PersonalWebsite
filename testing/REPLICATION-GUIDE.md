@@ -1,98 +1,63 @@
-# Replicate the test setup
+# Replicate the TypeScript test setup
 
-Use this guide to set up the automated browser tests in a fresh copy of the project or a similar environment. For normal test work, use `testing/WORKFLOW.md` instead.
+Use this guide to set up the browser tests in a fresh copy of the repository. For everyday tasks, use `testing/WORKFLOW.md`.
 
-## What must be installed or available
+## Requirements
 
-### Required for local scenario and test work
+- An agent/code-editing environment with access to this repository and permission to run local commands.
+- Node.js 22.x and npm.
+- Git.
+- Network access on first setup to install npm packages and browser binaries.
+- Microsoft Edge is not required. The test runner and MCP investigation service use Playwright Chromium.
 
-- **An agent/code-editing environment** with access to this repository's files and permission to run local commands.
-- **Node.js 22.x and npm**, to install dependencies and start the website.
-- **JDK 17**, to compile and run the Java tests.
-- **Git**, to review changes and keep the scenario/test diff controlled.
-- **Network access** to download npm and Maven dependencies on the first setup.
-- The checked-in **Maven Wrapper** in `testing/`. A separate Maven installation is not needed when using the wrapper.
-- **Playwright Chromium**, installed once for Java test execution (see setup below).
+Playwright Test, Allure Playwright reporting, ZXing QR decoding, PNG parsing, and the website dependencies are declared in `package.json` and `package-lock.json`. The Maven/Java test runtime is no longer used.
 
-The Java test libraries (Playwright Java, TestNG, Allure TestNG, and ZXing) are declared in `testing/pom.xml`; npm packages are declared in `package.json` and `package-lock.json`. They are installed by the setup commands below, not separately.
+## Install
 
-### Required only for locator investigation with Playwright MCP
-
-- **Playwright Chromium**, used by the MCP service for live-page inspection. This is the same browser engine used by the Java tests; Microsoft Edge is not required.
-- The project's **Playwright MCP service**, launched with `npm run mcp:browser`. It is downloaded on demand by `npx`; a separate global MCP package install is not required.
-- An **MCP-capable agent/client** configured to connect to the running local service. The service is for live-page inspection, not test execution.
-
-### Optional
-
-- **Allure CLI**, only if you want to generate an HTML report locally. Test execution still writes Allure results without the CLI.
-- **Azure DevOps MCP/API access and authorization**, only if the agent must read or write Azure Test Plans. The local test setup does not configure this connection.
-- **Jenkins build/log access**, if the agent is asked to investigate a Jenkins failure. Automatic invocation of the agent from Jenkins requires a separate integration; it is not configured by this guide.
-
-## Setup and run
-
-From the repository root, install the website dependencies:
+From the repository root:
 
 ```powershell
 npm ci
+npx playwright install chromium
 ```
 
-Verify the runtime installations:
+Verify Node and npm are available:
 
 ```powershell
 node --version
 npm --version
-java -version
-git --version
 ```
 
-If Playwright Chromium has not already been installed for this setup, install it from `testing`:
+## Run
 
-```powershell
-cd testing
-.\mvnw.cmd exec:java "-Dexec.classpathScope=test" "-Dexec.mainClass=com.microsoft.playwright.CLI" "-Dexec.args=install chromium"
-cd ..
-```
-
-Start the website in one terminal:
-
-```powershell
-npm run dev
-```
-
-In another terminal, run the tests:
+The Playwright configuration starts and stops the local website with the synthetic test client ID. Run tests from the repository root:
 
 ```powershell
 npm test
 ```
 
-For a feature that requires the synthetic Stamp client ID, use `npm run dev:test` instead of `npm run dev`. For specific test commands and the locator-repair process, see `testing/WORKFLOW.md`.
+For individual tests, use `npm run test:qr` or `npm run test:stamp`. Set `WEBSITE_BASE_URL` if the site is served from a different local URL.
 
-## Optional: Playwright MCP for investigation
+## Optional: Playwright MCP locator investigation
 
-Playwright MCP is not required to write scenarios, write tests, or run tests. It is needed only when the agent must inspect a live page to investigate a locator:
+Playwright MCP is not required to write tests or execute them. It is used to inspect the live local page when investigating a locator failure.
 
-1. Start the website.
-2. From the repository root, run `npm run mcp:browser`.
-3. Ensure the agent's MCP client is configured for the local Playwright service on port `8931` (the documented endpoint is `http://127.0.0.1:8931/mcp`).
+1. Start the website separately with `npm run dev:test`.
+2. Run `npm run mcp:browser` from the repository root.
+3. Configure the agent's MCP client to connect to `http://127.0.0.1:8931/mcp`.
 
-The launch command is maintained in `package.json`; `testing/playwright-mcp.jsonc` is a configuration reference. Use this service only with the local test site. The Java tests continue to run in their own Chromium browser.
+The service is launched by the `mcp:browser` script in `package.json` and uses Chromium with TypeScript code generation. Its browser is separate from the test runner's browser.
 
 ## Important files
 
-- `testing/WORKFLOW.md` — commands and everyday test tasks.
-- `testing/AGENTS.md` — short rules for agents working on tests.
-- `testing/scenarios/TEMPLATE.md` — outline for adding a scenario.
-- `testing/scenarios/` — expected behavior and test data.
-- `testing/src/test/java/website/testing/` — Java test classes, page objects, and fixtures.
-- `testing/pom.xml` — Java and test dependencies.
-- `package.json` — commands for the website, tests, and MCP service.
-- `testing/playwright-mcp.jsonc` — MCP launch configuration reference.
+- `testing/AGENTS.md` — rules for agents working on tests.
+- `testing/WORKFLOW.md` — everyday scenario, test, run, and repair instructions.
+- `testing/scenarios/` — Markdown scenarios and the scenario template.
+- `testing/tests/` — TypeScript specs, page objects, and synthetic fixtures.
+- `testing/playwright.config.ts` — browser, reporting, and runner configuration.
+- `package.json` and `package-lock.json` — dependencies and commands.
+- `testing/playwright-mcp.jsonc` — shared MCP launch configuration reference.
 
 ## Reports
 
-TestNG/Surefire writes test reports under `testing/target/surefire-reports`; Allure results are under `testing/target/allure-results`. If Allure CLI is installed, generate an HTML report with:
-
-```powershell
-cd testing
-allure generate .\target\allure-results --clean -o .\target\allure-report
-```
+JUnit XML is written to `testing/results/junit.xml`; Allure results and Playwright artifacts are under `testing/results/`. Allure CLI is optional and must be installed separately to generate an HTML report.
