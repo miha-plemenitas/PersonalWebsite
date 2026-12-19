@@ -17,7 +17,7 @@ export function SharedSiteShell({
 }) {
   const pathname = usePathname();
 
-  if (pathname === "/") return children;
+  if (pathname === "/" || pathname === "/merry-christmas") return children;
 
   const toolbox = pathname === "/toolbox" || pathname.startsWith("/toolbox/");
 
