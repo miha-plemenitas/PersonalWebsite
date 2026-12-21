@@ -1,12 +1,12 @@
 .table {
   --closed: 0.46;
-  --page-height: min(100dvh, 70vw);
-  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --page-height: min(100dvh, 66vw);
   position: relative;
   isolation: isolate;
   height: 100dvh;
   overflow: hidden;
-  color: #fff3da;
+  color: #fff3ce;
+  image-rendering: pixelated;
   background: #07162b;
 }
 
@@ -17,16 +17,28 @@
   background: url("./desk.webp") center / 100% 100% no-repeat;
 }
 
-.table * {
+.table *,
+.envelope::after {
   transition-property: none;
 }
 
+.table svg {
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+
+.back,
+.flap,
+.pocket,
 .card summary {
   position: absolute;
   inset: 0;
   margin: auto;
   width: calc(100% * var(--closed));
   height: calc(var(--page-height) * var(--closed));
+}
+
+.card summary {
   display: block;
   z-index: 2;
   cursor: pointer;
@@ -47,16 +59,19 @@
   position: absolute;
   top: 100%;
   width: 100%;
-  padding: 1.65rem 0 0.75rem;
+  padding: clamp(0.75rem, 3dvh, 1.75rem) 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.7rem;
-  font:
-    1.2rem Georgia,
-    serif;
-  letter-spacing: 0.03em;
-  text-shadow: 0 1px 5px #000;
+  gap: 0.4em;
+  font-size: clamp(1.35rem, 4.5vmin, 2.25rem);
+  line-height: 1;
+  text-shadow: 0 3px #100e2d;
+}
+
+.invitation svg {
+  width: 0.8em;
+  color: #ffce69;
 }
 
 .reset,
@@ -68,96 +83,100 @@
   inset: max(1rem, env(safe-area-inset-top)) 1rem auto auto;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
 }
 
 .card[open] .reset {
   display: grid;
   place-items: center;
   height: 100%;
-  background: #08142b99;
-  border-radius: inherit;
+  background: #10152cdc;
+  box-shadow:
+    inset 0 0 0 2px #8997ce,
+    3px 3px #090e2c;
 }
 
-.book {
+.reset svg {
+  width: 22px;
+}
+
+.envelope {
+  --seal: calc(var(--closed) * clamp(100px, 23vw, 28dvh));
+  --print: calc(var(--closed) * 0.94);
   position: absolute;
   inset: 0;
+  isolation: isolate;
   pointer-events: none;
-  transform: scale(var(--closed));
+}
+
+.back {
+  background: #ad603e;
+  box-shadow:
+    0 0.35vw #bb794c,
+    0 0.55vw #533044,
+    0.6vw 1.1vw #070c2199;
+}
+
+.flap {
+  z-index: 1;
+  background: url("./flap.webp") center / 100% 100%;
+  transform-origin: top;
+}
+
+.pocket {
+  background: url("./pocket.webp") center / 100% 100%;
+}
+
+.envelope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: var(--seal);
+  aspect-ratio: 1;
+  margin: auto;
+  background: url("./seal.webp") center / contain no-repeat;
+  filter: drop-shadow(0.2vw 0.4vw #8c483645);
 }
 
 .scene {
   position: absolute;
   inset: 0;
   background: #081844;
+  transform: scale(var(--print));
   clip-path: inset(calc((100% - var(--page-height)) / 2) 0);
 }
 
-/* Anchor the light to the painted window even when the viewport crops the scene. */
 .painting {
   --art: url("./wide.webp");
-  --window: 55% 70%;
-  --spill: 17% 23%;
+  --night: url("./wide-night.webp");
+  --window: url("./wide-window.webp");
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: max(100vw, 177.68dvh);
-  aspect-ratio: 1672 / 941;
+  width: max(100vw, 177.78dvh);
+  aspect-ratio: 16 / 9;
   background: var(--art) center / cover;
 }
 
-.cover {
+.frame {
   position: absolute;
   inset: 0;
   margin: auto;
   height: var(--page-height);
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transform: perspective(260vw) rotateY(0deg);
-  background:
-    linear-gradient(90deg, #aa886344, transparent 1%, #fffcf733 2%, transparent 5%),
-    linear-gradient(130deg, #fffdf6, #f8f1e2 65%, #efdfc6);
-  box-shadow:
-    0 1px #cabda9,
-    2px 3px #f4e7cd,
-    3px 4px #ab9780,
-    8px 18px 32px #0009,
-    2px 5px 8px #0006;
+  z-index: 2;
+  border: 1.6vmin solid #ffefc6;
+  border-bottom-width: 3.2vmin;
 }
 
-.cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-}
-
-.cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: clamp(100px, 23vw, 28dvh);
-  backface-visibility: hidden;
-  aspect-ratio: 1;
-  margin: auto;
-  background: url("./seal.webp") center / contain no-repeat;
-  filter: drop-shadow(1px 3px 2px #4c100877) drop-shadow(3px 9px 7px #4c100832);
-}
-
-.card[open] + .book {
+.card[open] + .envelope .scene {
   transform: none;
-}
-
-.card[open] + .book .cover {
-  transform: perspective(260vw) rotateY(-180deg);
-  box-shadow: inset 3vw 0 5vw -3vw #4c331c88;
-}
-
-.card[open] + .book .scene {
   clip-path: inset(0);
+}
+
+.card[open] + .envelope :is(.back, .flap, .pocket, .frame),
+.card[open] + .envelope::after {
+  visibility: hidden;
 }
 
 .greeting {
@@ -167,9 +186,11 @@
   width: 100%;
   transform: translateY(-50%);
   text-align: center;
-  font-size: min(7.5vw, 12dvh);
-  line-height: 1.2;
-  text-shadow: 0 2px 12px #041332;
+  font-size: min(8.5vw, 13dvh);
+  line-height: 0.95;
+  text-shadow:
+    0 0.05em #ac5547,
+    0 0.1em #10102e;
 }
 
 .greeting h1 {
@@ -177,31 +198,28 @@
 }
 
 .greeting p {
-  margin-top: 0.18em;
+  margin-top: 0.32em;
   color: #ffda98;
-  font-size: 0.58em;
+  font-size: 0.56em;
+  text-shadow: 0 0.07em #10102e;
 }
 
 .heart {
   display: inline-block;
   width: 0.65em;
-  height: 0.65em;
-  vertical-align: baseline;
+  vertical-align: -0.02em;
   color: #f05360;
-  transform: rotate(9deg);
+  filter: drop-shadow(0 0.06em #881a3c);
 }
 
 @media (orientation: portrait) {
   .table {
-    --closed: 0.68;
-    --page-height: min(100dvh, 135vw);
+    --closed: 0.76;
+    --page-height: min(62dvh, 82vw);
   }
 
   .table::before {
-    width: 100dvh;
-    height: 100vw;
-    transform-origin: top left;
-    transform: translateX(100vw) rotate(90deg);
+    background-image: url("./desk-tall.webp");
   }
 
   .greeting {
@@ -210,7 +228,7 @@
   }
 
   .greeting h1 {
-    max-width: 6em;
+    max-width: 5em;
     margin-inline: auto;
   }
 }
@@ -218,26 +236,66 @@
 @media (max-aspect-ratio: 4/5) {
   .painting {
     --art: url("./tall.webp");
-    --window: 61% 69%;
-    --spill: 34% 13%;
-    width: max(100vw, 46.16dvh);
-    aspect-ratio: 852 / 1846;
+    --night: url("./tall-night.webp");
+    --window: url("./tall-window.webp");
+    width: max(100vw, 50dvh);
+    aspect-ratio: 1 / 2;
     top: 62%;
     transform: translate(-50%, -62%);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card[open] + .book {
-    animation: unfold 3.2s ease-in-out;
+  .card:not([open]) + .envelope::after,
+  .invitation svg {
+    transition: transform 160ms steps(3);
   }
 
-  .card[open] + .book .cover {
-    transition: transform 1.35s ease-in-out;
+  .card:not([open]):has(summary:active) + .envelope::after {
+    transform: scale(0.94);
+    transition-duration: 100ms;
   }
 
-  .card[open] + .book .scene {
-    transition: clip-path 1.6s 1.6s ease-in-out;
+  .card[open] summary:active .reset {
+    transform: translate(3px, 3px);
+  }
+
+  .card[open] + .envelope::after {
+    animation: dropSeal 0.7s steps(4);
+  }
+
+  .card[open] + .envelope :is(.back, .flap, .pocket) {
+    animation: lower 1.8s 0.8s steps(18) backwards;
+  }
+
+  /* Move the flap behind the photograph while the fold is edge-on. */
+  .card[open] + .envelope .flap {
+    transform: perspective(150dvh) rotateX(180deg);
+    z-index: 0;
+    transition:
+      transform 0.7s 0.35s steps(14),
+      z-index 0s 0.7s;
+  }
+
+  .card[open] + .envelope .scene {
+    animation: extract 2.4s 0.8s steps(18) backwards;
+    transition: clip-path 1.2s 2s steps(24);
+  }
+
+  .card[open] + .envelope .frame {
+    visibility: visible;
+    opacity: 0;
+    transition: opacity 0.3s 2s steps(6);
+  }
+
+  /* Keep the cottage inside the shorter print until it fills the screen. */
+  .painting {
+    translate: 0 max(-15dvh, (var(--page-height) - 100dvh) / 4);
+  }
+
+  .card[open] + .envelope .painting {
+    translate: 0 0;
+    transition: translate 1.2s 2s steps(24);
   }
 
   .painting::before,
@@ -248,84 +306,142 @@
   }
 
   .painting::before {
-    background:
-      radial-gradient(ellipse var(--spill) at var(--window), #020d25e0, transparent),
-      linear-gradient(#07163633, #071636a8),
-      var(--art) center / cover #183c78;
-    background-blend-mode: normal, normal, luminosity;
+    background: var(--night) center / cover;
   }
 
   .painting::after {
-    background:
-      radial-gradient(ellipse var(--spill) at var(--window), #ffba4866, transparent),
-      var(--art) center / cover;
-    background-blend-mode: screen;
-    mask-image: radial-gradient(ellipse var(--spill) at var(--window), black 35%, transparent);
+    background: var(--window) center / cover;
     opacity: 0;
   }
 
-  .card[open] + .book .painting::after {
-    animation: lamplight 2.4s 2.8s ease-in-out;
+  .card[open] + .envelope .painting::after {
+    animation: lamplight 2.4s 2.8s steps(6);
   }
 
-  .card[open] + .book .painting::before {
+  .card[open] + .envelope .painting::before {
     opacity: 0;
-    transition: opacity 1.45s 3.5s ease-in-out;
+    transition: opacity 1.45s 3.5s steps(8);
   }
 
   .card[open] .greeting h1,
-  .card[open] .greeting p,
-  .card[open] .reset {
-    animation: reveal 1.2s 4.3s var(--ease) both;
+  .card[open] .greeting p {
+    animation: reveal 0.5s 4.3s steps(5) both;
   }
 
-  .card[open] .greeting p,
-  .card[open] .reset {
+  .card[open] .greeting p {
     animation-delay: 5s;
   }
 
-  .card[open] + .book .scene::before,
-  .card[open] + .book .scene::after {
-    content: "";
-    position: absolute;
-    inset: -300px -40px 0;
-    background:
-      radial-gradient(circle at 5% 21%, white 1px, transparent 2px),
-      radial-gradient(circle at 31% 57%, white 0.6px, transparent 1.8px),
-      radial-gradient(circle at 49% 7%, white 0.8px, transparent 2px),
-      radial-gradient(circle at 64% 79%, white 1.5px, transparent 3px),
-      radial-gradient(circle at 89% 36%, white 1px, transparent 2px);
-    background-size: 300px 300px;
-    opacity: 0.75;
-    animation: snowfall 6.5s linear infinite;
+  .card[open] .heart {
+    animation: heartbeat 0.5s 5.5s steps(3) 2;
   }
 
-  .card[open] + .book .scene::after {
-    background-size: 150px 150px;
-    opacity: 0.48;
+  .card[open] + .envelope .scene::before,
+  .card[open] + .envelope .scene::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -288px -40px 0;
+    background: url("./snow.webp") 0 0 / 288px 288px;
+    opacity: 0.82;
+    animation: snowfall 6.5s steps(48) infinite;
+  }
+
+  .card[open] + .envelope .scene::after {
+    background-size: 144px 144px;
+    opacity: 0.52;
     animation-duration: 14s;
     animation-delay: -5s;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .card:not([open]):has(summary:hover) + .book .cover {
-    transform: perspective(260vw) rotateY(-3deg);
-    transition: transform 250ms var(--ease);
+@media (hover: hover) and (pointer: fine) {
+  .card summary:hover {
+    color: #ffce69;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card summary:hover .invitation svg {
+      transform: translateY(-6px);
+    }
+
+    .card:not([open]):has(summary:hover:not(:active)) + .envelope {
+      &::after {
+        transform: scale(1.12);
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        z-index: 2;
+        font-size: calc(var(--seal) / 40);
+        width: 1em;
+        height: 1em;
+        color: #e58b24;
+        background: #fff;
+        box-shadow:
+          0 -1em,
+          0 -2em,
+          0 1em,
+          0 2em,
+          -1em 0,
+          -2em 0,
+          1em 0,
+          2em 0;
+        filter: drop-shadow(-43em 19em #d27127);
+        translate: 22em -11em;
+        animation: reveal 200ms steps(3);
+      }
+    }
   }
 }
 
-@keyframes unfold {
+@keyframes dropSeal {
   from {
-    transform: translateX(0) scale(var(--closed));
+    visibility: visible;
   }
-  /* Center the spine for a beat, then bring the illustrated page forward. */
-  42%,
+  25% {
+    transform: translateY(-10%) rotate(-8deg);
+  }
   50% {
-    transform: translateX(22%) scale(0.44);
+    transform: translate(10%, 60%) rotate(9deg);
+    animation-timing-function: steps(7);
   }
   to {
-    transform: translateX(0) scale(1);
+    visibility: visible;
+    transform: translate(35%, 70dvh) rotate(55deg);
+  }
+}
+
+@keyframes lower {
+  from {
+    visibility: visible;
+  }
+  50% {
+    translate: 0 60%;
+  }
+  to {
+    visibility: visible;
+    translate: 0 110dvh;
+  }
+}
+
+@keyframes extract {
+  from {
+    transform: translateY(0) scale(var(--print));
+  }
+  37.5%,
+  50% {
+    transform: translateY(calc(-0.46 * var(--page-height) * var(--closed))) scale(var(--print));
+  }
+  87.5% {
+    transform: translateY(-2%) scale(0.94);
+    animation-timing-function: steps(6);
+  }
+  to {
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -339,15 +455,21 @@
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
+  }
+}
+
+@keyframes heartbeat {
+  40% {
+    transform: scale(1.25);
   }
 }
 
 @keyframes snowfall {
   50% {
-    transform: translate(-18px, 150px);
+    transform: translate(-18px, 144px);
   }
   to {
-    transform: translateY(300px);
+    transform: translateY(288px);
   }
 }
