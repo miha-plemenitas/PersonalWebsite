@@ -1,3 +1,5 @@
+import { DrawerStack } from "@/components/portfolio/drawer-stack";
+import { PixelType } from "@/components/portfolio/pixel-type";
 import type { Metadata } from "next";
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { PixelMountains } from "@/components/portfolio/pixel-mountains";
@@ -29,29 +31,30 @@ export default function Home() {
         Skip to content
       </a>
       <PortfolioHeader home />
-      <main id="portfolio-main" tabIndex={-1}>
-        <section
-          id="top"
-          className={`${styles.target} ${styles.hero}`}
-          aria-labelledby="hero-title"
-        >
+      <DrawerStack>
+        <div id="top" className={styles.target} tabIndex={-1} />
+        <section className={styles.hero} aria-labelledby="hero-title">
           <PixelMountains />
           <div className={`${styles.wrap} ${styles.heroInner}`}>
             <div className={styles.heroCopy} data-enter>
               <p className={`${styles.label} ${styles.heroLabel}`}>Software engineer</p>
-              <h1 id="hero-title">{name}</h1>
+              <h1 id="hero-title">
+                <PixelType>{name}</PixelType>
+              </h1>
               <p className={styles.heroIntro}>
                 “What is not good for the swarm is not good for the bee.” — Marcus Aurelius
               </p>
               <div className={styles.actions}>
                 <Button asChild className={styles.primary}>
                   <a href="#selected-work">
-                    Explore my work <ArrowDown size={17} aria-hidden="true" />
+                    <PixelType roll>Explore my work</PixelType>{" "}
+                    <ArrowDown size={17} aria-hidden="true" />
                   </a>
                 </Button>
                 <Button asChild variant="outline" className={styles.secondary}>
                   <a href="#contact">
-                    Get in touch <ArrowUpRight size={17} aria-hidden="true" />
+                    <PixelType roll>Get in touch</PixelType>{" "}
+                    <ArrowUpRight size={17} aria-hidden="true" />
                   </a>
                 </Button>
               </div>
@@ -65,15 +68,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section
-          id="selected-work"
-          tabIndex={-1}
-          className={`${styles.section} ${styles.work}`}
-          aria-labelledby="work-title"
-        >
+        <div id="selected-work" className={styles.target} tabIndex={-1} />
+        <section className={`${styles.section} ${styles.work}`} aria-labelledby="work-title">
           <div className={styles.wrap}>
             <HomeReveal className={styles.sectionHead}>
-              <h2 id="work-title">Selected work</h2>
+              <h2 id="work-title">
+                <PixelType>Selected work</PixelType>
+              </h2>
               <p>Engineering projects across live telemetry, desktop software, and the web.</p>
             </HomeReveal>
             <nav className={styles.projectIndex} aria-label="Jump to a project">
@@ -130,15 +131,16 @@ export default function Home() {
           </div>
         </section>
 
+        <div id="resume" className={styles.target} tabIndex={-1} />
         <section
-          id="resume"
-          tabIndex={-1}
           className={`${styles.section} ${styles.resume}`}
           aria-labelledby="projects-skills-title"
         >
           <div className={styles.wrap}>
             <HomeReveal className={styles.sectionHead}>
-              <h2 id="projects-skills-title">Projects &amp; Skills</h2>
+              <h2 id="projects-skills-title">
+                <PixelType>Projects &amp; Skills</PixelType>
+              </h2>
               <p>Experience, education, and the skills behind my projects.</p>
             </HomeReveal>
             <div className={styles.split}>
@@ -180,15 +182,13 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section
-          id="toolbox"
-          tabIndex={-1}
-          className={`${styles.section} ${styles.toolbox}`}
-          aria-labelledby="toolbox-title"
-        >
+        <div id="toolbox" className={styles.target} tabIndex={-1} />
+        <section className={`${styles.section} ${styles.toolbox}`} aria-labelledby="toolbox-title">
           <div className={styles.wrap}>
             <HomeReveal className={styles.sectionHead}>
-              <h2 id="toolbox-title">Toolbox</h2>
+              <h2 id="toolbox-title">
+                <PixelType>Toolbox</PixelType>
+              </h2>
               <p>Small utilities you can use right in your browser.</p>
             </HomeReveal>
             <div className={styles.tools}>
@@ -210,38 +210,35 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <section
-          id="contact"
-          tabIndex={-1}
-          className={styles.contact}
-          aria-labelledby="contact-title"
-        >
-          <HomeReveal className={`${styles.wrap} ${styles.contactInner}`}>
-            <h2 id="contact-title">Let’s talk.</h2>
+      </DrawerStack>
+      <div id="contact" className={styles.target} tabIndex={-1} />
+      <footer className={styles.footer}>
+        <section className={styles.contact} aria-labelledby="contact-title">
+          <HomeReveal triggerId="contact" className={`${styles.wrap} ${styles.contactInner}`}>
+            <h2 id="contact-title">
+              <PixelType>Let’s talk.</PixelType>
+            </h2>
             <div className={styles.contactLinks}>
               <Button asChild variant="ghost" className={styles.contactLink}>
                 <a href={`mailto:${email}`}>
-                  {email} <ArrowUpRight size={18} aria-hidden="true" />
+                  <PixelType roll>{email}</PixelType> <ArrowUpRight size={18} aria-hidden="true" />
                 </a>
               </Button>
               <Button asChild variant="ghost" className={styles.contactLink}>
                 <a href={github}>
-                  GitHub <ArrowUpRight size={18} aria-hidden="true" />
+                  <PixelType roll>GitHub</PixelType> <ArrowUpRight size={18} aria-hidden="true" />
                 </a>
               </Button>
             </div>
           </HomeReveal>
         </section>
-      </main>
-      <footer className={styles.footer}>
         <div className={`${styles.wrap} ${styles.footerInner}`}>
           <p>
             © {new Date().getFullYear()} {name}
           </p>
           <Button asChild variant="ghost">
             <a href="#top">
-              Back to top <ArrowUp size={15} aria-hidden="true" />
+              <PixelType roll>Back to top</PixelType> <ArrowUp size={15} aria-hidden="true" />
             </a>
           </Button>
         </div>

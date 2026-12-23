@@ -1,0 +1,29 @@
+main:has(> .missing) {
+  padding-top: 0;
+}
+
+.digits {
+  width: min(62vw, 22rem);
+  color: var(--light-accent);
+}
+
+.missing div > h1 {
+  max-width: none;
+  margin-block: 1.5rem 2rem;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .missing a svg {
+    transition: translate 180ms steps(2);
+  }
+
+  .missing a:is(:hover, :focus-visible) svg {
+    translate: -4px 0;
+  }
+}
+
+main:has(> .missing) ~ footer {
+  display: none;
+}

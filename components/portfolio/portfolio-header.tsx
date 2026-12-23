@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { PixelType } from "./pixel-type";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ function NavigationLinks({
         className={styles.link}
         onClick={onNavigate}
       >
-        {label}
+        <PixelType roll>{label}</PixelType>
       </NavigationMenuLink>
     </NavigationMenuItem>
   ));

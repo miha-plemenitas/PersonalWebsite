@@ -12,10 +12,10 @@
   --paper: #eef0fc;
   --hero-scene: var(--portfolio-navy);
   --hero-shadow: #14215b;
-  --work-surface: #f7f8ff;
-  --resume-surface: #f9f4ec;
-  --toolbox-surface: var(--portfolio-toolbox-surface);
-  background: var(--white);
+  --work-surface: #dceaff;
+  --resume-surface: #93b3f5;
+  --toolbox-surface: #bdd0ff;
+  background: var(--hero-scene);
   color: var(--ink);
   font-family: "Manrope", system-ui, sans-serif;
   line-height: 1.55;
@@ -167,7 +167,7 @@
 .primary,
 .secondary,
 .contactLink,
-.footer a {
+.footerInner a {
   border-radius: 0;
   transition:
     background-color 160ms,
@@ -266,6 +266,7 @@
 }
 
 .sectionHead p {
+  --muted: #202e51;
   max-width: 48ch;
   color: var(--muted);
   font-size: clamp(1rem, 1.8vw, 1.2rem);
@@ -436,21 +437,21 @@
 
 .contact,
 .footer {
-  --line: #6171b1;
-  background: var(--accent);
+  --line: #394568;
+  background: var(--hero-scene);
   color: var(--white);
 }
 
 .contactInner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 25rem);
-  align-items: end;
+  align-items: center;
   gap: clamp(2rem, 6vw, 6rem);
-  padding-block: clamp(4rem, 9vw, 8rem);
+  padding-block: clamp(4.5rem, 10vw, 9rem);
 }
 
 .contact h2 {
-  font-size: clamp(2.75rem, 7vw, 6.75rem);
+  font-size: clamp(3.5rem, 9.5vw, 9rem);
 }
 
 .contactLinks {
@@ -458,6 +459,7 @@
 }
 
 .contactLink {
+  width: 100%;
   display: flex;
   min-height: 3.5rem;
   justify-content: space-between;
@@ -469,7 +471,7 @@
 }
 
 .contactLink svg,
-.footer a svg {
+.footerInner a svg {
   flex: none;
   color: var(--light-accent);
 }
@@ -481,7 +483,7 @@
   font-size: 0.82rem;
 }
 
-.footer a {
+.footerInner a {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -515,6 +517,10 @@
   .project {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.15rem;
+  }
+
+  .contactInner {
+    gap: 2rem;
   }
 
   .split {
@@ -605,7 +611,7 @@
     transform: translateX(4px);
   }
 
-  .footer a:is(:hover, :focus-visible) svg {
+  .footerInner a:is(:hover, :focus-visible) svg {
     transform: translateY(-3px);
   }
 }
@@ -650,7 +656,7 @@
   }
 
   .contactLink:hover,
-  .footer a:hover {
+  .footerInner a:hover {
     color: var(--light-accent);
   }
 }
@@ -674,10 +680,6 @@
 .resume,
 .toolbox {
   border-top: 1px solid var(--accent);
-}
-
-.contact {
-  border-top: 1px solid var(--light-accent);
 }
 
 .work .sectionHead,
@@ -806,27 +808,6 @@
   background-size: 32px 32px;
 }
 
-.contact {
-  background-color: var(--accent);
-  background-image:
-    radial-gradient(ellipse at 88% 18%, rgb(203 212 255 / 16%), transparent 42%),
-    linear-gradient(rgb(203 212 255 / 5%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(203 212 255 / 5%) 1px, transparent 1px);
-  background-attachment: fixed;
-  background-size:
-    auto,
-    32px 32px,
-    32px 32px;
-}
-
-.footer {
-  background-image:
-    linear-gradient(rgb(203 212 255 / 5%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(203 212 255 / 5%) 1px, transparent 1px);
-  background-attachment: fixed;
-  background-size: 32px 32px;
-}
-
 .tools {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
@@ -867,5 +848,84 @@
 @media (width < 48rem) {
   .tools {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The page lifts off the darker contact drawer in three pixel steps. */
+.stack {
+  position: relative;
+  z-index: 1;
+  background: var(--hero-shadow);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 24px),
+    calc(100% - 8px) calc(100% - 24px),
+    calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 24px) calc(100% - 8px),
+    calc(100% - 24px) 100%,
+    24px 100%,
+    24px calc(100% - 8px),
+    8px calc(100% - 8px),
+    8px calc(100% - 24px),
+    0 calc(100% - 24px)
+  );
+}
+
+.stack .section {
+  position: relative;
+  border-top: 0;
+  clip-path: polygon(
+    0 24px,
+    8px 24px,
+    8px 8px,
+    24px 8px,
+    24px 0,
+    calc(100% - 24px) 0,
+    calc(100% - 24px) 8px,
+    calc(100% - 8px) 8px,
+    calc(100% - 8px) 24px,
+    100% 24px,
+    100% 100%,
+    0 100%
+  );
+}
+
+.stack .section::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  translate: -50%;
+  width: 40px;
+  height: 6px;
+  background: var(--accent);
+  opacity: 0.35;
+}
+
+.portfolio > .target,
+.stack > .target {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack > section:not(:has(:focus-visible)) {
+    position: sticky;
+    top: min(0px, 100dvh - var(--sheet-height, 100dvh));
+  }
+
+  .footer:not(:has(:focus-visible)) {
+    position: sticky;
+    bottom: 0;
+  }
+
+  .actions a:is(:hover, :focus-visible) {
+    box-shadow: 4px 4px var(--accent);
+    transform: translate(-2px, -2px);
+  }
+
+  .actions a:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
   }
 }
