@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { PixelType } from "./pixel-type";
 import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -160,14 +159,12 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
           </NavigationMenuList>
         </NavigationMenu>
         <details className={styles.mobileMenu} ref={menu}>
-          <Button asChild variant="outline" className={styles.menuToggle}>
-            <summary>
-              <span className={styles.openLabel}>Menu</span>
-              <span className={styles.closeLabel}>Close</span>
-              <Menu size={18} className={styles.openIcon} aria-hidden="true" />
-              <X size={18} className={styles.closeIcon} aria-hidden="true" />
-            </summary>
-          </Button>
+          <summary className={styles.menuToggle}>
+            <span className={styles.openLabel}>Open navigation</span>
+            <span className={styles.closeLabel}>Close navigation</span>
+            <Menu size={24} className={styles.openIcon} aria-hidden="true" />
+            <X size={24} className={styles.closeIcon} aria-hidden="true" />
+          </summary>
           <NavigationMenu className={styles.mobileNav} aria-label="Portfolio">
             <NavigationMenuList className={styles.navList}>
               <NavigationLinks
