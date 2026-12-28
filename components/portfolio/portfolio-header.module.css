@@ -5,11 +5,13 @@ div:has(> .header) {
 .header {
   --rail-height: 60px;
   --rail-inset: 12px;
-  --rail-ink: #111216;
+  --rail-surface: var(--portfolio-toolbox-surface);
+  --rail-ink: #101631;
   --rail-blue: #1d2f80;
-  --rail-white: #fff;
-  --rail-hover: #edf0fa;
-  --rail-rule: #d5daeb;
+  --rail-active: #fff;
+  --rail-hover: rgb(29 47 128 / 9%);
+  --rail-rule: rgb(29 47 128 / 16%);
+  --rail-shadow: rgb(16 22 49 / 8%);
   --nav-transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
   box-sizing: border-box;
   position: fixed;
@@ -18,6 +20,28 @@ div:has(> .header) {
   padding-top: var(--rail-inset);
   color: var(--rail-ink);
   pointer-events: none;
+}
+
+.header[data-surface="work"] {
+  --rail-surface: var(--work-surface);
+}
+
+.header[data-surface="resume"] {
+  --rail-surface: var(--resume-surface);
+}
+
+.header[data-surface="toolbox"] {
+  --rail-surface: var(--toolbox-surface);
+}
+
+.header:is([data-surface="hero"], [data-surface="contact"]) {
+  --rail-surface: var(--portfolio-navy);
+  --rail-ink: #fff;
+  --rail-blue: #e0e9ff;
+  --rail-active: #101631;
+  --rail-hover: rgb(255 255 255 / 12%);
+  --rail-rule: rgb(213 227 255 / 22%);
+  --rail-shadow: rgb(3 7 30 / 18%);
 }
 
 .inner {
@@ -34,8 +58,10 @@ div:has(> .header) {
   margin-inline: auto;
   padding-inline-start: clamp(1.5rem, 2.5vw, 2rem);
   border: 1px solid var(--rail-rule);
-  background: var(--rail-white);
-  box-shadow: 0 8px 22px rgb(16 22 49 / 12%);
+  background: var(--rail-surface);
+  background: color-mix(in srgb, var(--rail-surface) 80%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 5px 18px var(--rail-shadow);
   pointer-events: auto;
 }
 
@@ -49,7 +75,11 @@ div:has(> .header) {
   line-height: 1.25rem;
 }
 
-.brand img {
+.mark {
+  width: 32px;
+  height: 24px;
+  background: currentColor;
+  mask: url("/brand/miha-logo-light.svg") center / contain no-repeat;
   flex: none;
 }
 
@@ -83,7 +113,7 @@ div:has(> .header) {
 .menuToggle:active,
 .mobileMenu[open] .menuToggle {
   background: var(--rail-blue);
-  color: var(--rail-white);
+  color: var(--rail-active);
 }
 
 .link::after {
@@ -179,7 +209,7 @@ div:has(> .header) {
     max-height: calc(100dvh - var(--rail-height) - var(--rail-inset));
     overflow-y: auto;
     border-block: 1px solid var(--rail-rule);
-    background: var(--rail-white);
+    background: var(--rail-surface);
   }
 
   .mobileNav .navList {
@@ -195,11 +225,16 @@ div:has(> .header) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .inner,
+  .mobileNav,
+  .mobileNav li,
   .brand,
   .link,
   .menuToggle {
     transition:
       background-color var(--nav-transition),
+      box-shadow var(--nav-transition),
+      border-color var(--nav-transition),
       color var(--nav-transition),
       transform var(--nav-transition);
   }

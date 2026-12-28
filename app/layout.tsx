@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   description: "Personal website and a collection of small, useful tools.",
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
-      { url: "/brand/favicon.svg", sizes: "any", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/brand/favicon.svg?v=2", sizes: "any", type: "image/svg+xml" },
     ],
     apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },

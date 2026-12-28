@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { PixelType } from "./pixel-type";
-import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +47,8 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
   const header = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState("");
 
+  const [surface, setSurface] = useState(home ? "hero" : "page");
+
   useEffect(() => {
     if (!home) return;
 
@@ -59,6 +60,16 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
 
     function updateSection() {
       frame = 0;
+      // Sticky drawers overlap. Sample the painted layer at the rail midpoint,
+      // independently of the anchor that is active farther down the viewport.
+      const rail = header.current?.firstElementChild?.getBoundingClientRect();
+      if (rail) {
+        const layer = document
+          .elementsFromPoint(rail.left + rail.width / 2, rail.top + rail.height / 2)
+          .find((element) => element.hasAttribute("data-nav-surface"));
+        if (layer) setSurface(layer.getAttribute("data-nav-surface")!);
+      }
+
       // Use the reading area below the fixed header as the activation point.
       const readingLine = Math.max(
         (header.current?.offsetHeight ?? 0) + 16,
@@ -77,11 +88,14 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
       if (!frame) frame = requestAnimationFrame(updateSection);
     }
 
-    scheduleSectionUpdate();
+    updateSection();
+    const observer = new ResizeObserver(scheduleSectionUpdate);
+    document.querySelectorAll("[data-nav-surface]").forEach((layer) => observer.observe(layer));
     window.addEventListener("scroll", scheduleSectionUpdate, { passive: true });
     window.addEventListener("resize", scheduleSectionUpdate);
     window.addEventListener("hashchange", scheduleSectionUpdate);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scheduleSectionUpdate);
       window.removeEventListener("resize", scheduleSectionUpdate);
@@ -116,6 +130,7 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
   return (
     <header
       ref={header}
+      data-surface={surface}
       className={styles.header}
       onBlur={(event) => {
         if (
@@ -136,7 +151,7 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
     >
       <div className={styles.inner}>
         <a href={home ? "#top" : "/"} className={styles.brand}>
-          <Image src="/brand/miha-logo-light.svg" alt="" width={32} height={24} unoptimized />
+          <span className={styles.mark} aria-hidden="true" />
           <span>Miha Plemenitaš</span>
         </a>
         <NavigationMenu className={styles.desktopNav} aria-label="Portfolio">

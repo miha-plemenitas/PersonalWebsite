@@ -33,7 +33,7 @@ export default function Home() {
       <PortfolioHeader home />
       <DrawerStack>
         <div id="top" className={styles.target} tabIndex={-1} />
-        <section className={styles.hero} aria-labelledby="hero-title">
+        <section data-nav-surface="hero" className={styles.hero} aria-labelledby="hero-title">
           <PixelMountains />
           <div className={`${styles.wrap} ${styles.heroInner}`}>
             <div className={styles.heroCopy} data-enter>
@@ -69,7 +69,11 @@ export default function Home() {
         </section>
 
         <div id="selected-work" className={styles.target} tabIndex={-1} />
-        <section className={`${styles.section} ${styles.work}`} aria-labelledby="work-title">
+        <section
+          data-nav-surface="work"
+          className={`${styles.section} ${styles.work}`}
+          aria-labelledby="work-title"
+        >
           <div className={styles.wrap}>
             <HomeReveal className={styles.sectionHead}>
               <h2 id="work-title">
@@ -134,6 +138,7 @@ export default function Home() {
         <div id="resume" className={styles.target} tabIndex={-1} />
         <section
           className={`${styles.section} ${styles.resume}`}
+          data-nav-surface="resume"
           aria-labelledby="projects-skills-title"
         >
           <div className={styles.wrap}>
@@ -183,7 +188,11 @@ export default function Home() {
           </div>
         </section>
         <div id="toolbox" className={styles.target} tabIndex={-1} />
-        <section className={`${styles.section} ${styles.toolbox}`} aria-labelledby="toolbox-title">
+        <section
+          data-nav-surface="toolbox"
+          className={`${styles.section} ${styles.toolbox}`}
+          aria-labelledby="toolbox-title"
+        >
           <div className={styles.wrap}>
             <HomeReveal className={styles.sectionHead}>
               <h2 id="toolbox-title">
@@ -212,7 +221,7 @@ export default function Home() {
         </section>
       </DrawerStack>
       <div id="contact" className={styles.target} tabIndex={-1} />
-      <footer className={styles.footer}>
+      <footer data-nav-surface="contact" className={styles.footer}>
         <section className={styles.contact} aria-labelledby="contact-title">
           <HomeReveal triggerId="contact" className={`${styles.wrap} ${styles.contactInner}`}>
             <h2 id="contact-title">
