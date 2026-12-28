@@ -3,15 +3,9 @@ import Image from "next/image";
 type LogoSize = "small" | "medium" | "large";
 
 const dimensions: Record<LogoSize, { width: number; height: number }> = {
-  small: { width: 60, height: 40 },
-  medium: { width: 120, height: 80 },
-  large: { width: 180, height: 120 },
-};
-
-const themeSources: Record<LogoSize, { light: string; dark: string }> = {
-  small: { light: "/brand/miha-logo-light-small.png", dark: "/brand/miha-logo-dark-small.png" },
-  medium: { light: "/brand/miha-logo-light-medium.png", dark: "/brand/miha-logo-dark-medium.png" },
-  large: { light: "/brand/miha-logo-light-large.png", dark: "/brand/miha-logo-dark-large.png" },
+  small: { width: 60, height: 45 },
+  medium: { width: 120, height: 90 },
+  large: { width: 180, height: 135 },
 };
 
 export function BrandLogo({
@@ -28,7 +22,7 @@ export function BrandLogo({
   return (
     <span className={`brand-logo ${className}`} aria-label="Miha Plemenitas logo">
       <Image
-        src={themeSources[size].light}
+        src="/brand/miha-logo-light.svg"
         alt="Miha Plemenitas logo"
         width={width}
         height={height}
@@ -38,7 +32,7 @@ export function BrandLogo({
       />
       {theme === "auto" && (
         <Image
-          src={themeSources[size].dark}
+          src="/brand/miha-logo-dark.svg"
           alt=""
           width={width}
           height={height}

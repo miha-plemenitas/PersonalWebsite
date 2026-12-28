@@ -51,8 +51,6 @@ div:has(> .header) {
 
 .brand img {
   flex: none;
-  filter: invert(1);
-  image-rendering: pixelated;
 }
 
 .navList {

@@ -10,8 +10,11 @@ export const metadata: Metadata = {
   title: { default: "Miha Plemenitas.", template: "%s — Miha Plemenitas." },
   description: "Personal website and a collection of small, useful tools.",
   icons: {
-    icon: [{ url: "/brand/miha-logo-light-small.png", type: "image/png", sizes: "120x80" }],
-    apple: [{ url: "/brand/miha-logo-light-small.png", type: "image/png", sizes: "120x80" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/brand/favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
   openGraph: {
     type: "website",

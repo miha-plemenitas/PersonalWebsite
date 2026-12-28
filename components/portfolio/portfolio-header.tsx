@@ -136,7 +136,7 @@ export function PortfolioHeader({ home = false }: { home?: boolean }) {
     >
       <div className={styles.inner}>
         <a href={home ? "#top" : "/"} className={styles.brand}>
-          <Image src="/portfolio/brand-mark.png" alt="" width={33} height={22} unoptimized />
+          <Image src="/brand/miha-logo-light.svg" alt="" width={32} height={24} unoptimized />
           <span>Miha Plemenitaš</span>
         </a>
         <NavigationMenu className={styles.desktopNav} aria-label="Portfolio">

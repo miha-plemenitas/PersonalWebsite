@@ -3,9 +3,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const lightFavicon = "/brand/miha-logo-light-small.png";
-const darkFavicon = "/brand/miha-logo-dark-small.png";
-
 type Theme = "light" | "dark";
 const THEME_SETTING_KEY = "theme";
 
@@ -30,11 +27,6 @@ export function ThemeToggle() {
       } else {
         document.documentElement.dataset.theme = nextTheme;
       }
-      if (!window.location.pathname.startsWith("/stamp")) {
-        document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((icon) => {
-          icon.href = nextTheme === "dark" ? darkFavicon : lightFavicon;
-        });
-      }
     }
 
     applyTheme(storedTheme ?? (media.matches ? "dark" : "light"), storedTheme === null);
@@ -53,11 +45,6 @@ export function ThemeToggle() {
     document.documentElement.dataset.theme = nextTheme;
     window.localStorage.setItem(THEME_SETTING_KEY, nextTheme);
     window.localStorage.removeItem("theme-setting");
-    if (!window.location.pathname.startsWith("/stamp")) {
-      document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((icon) => {
-        icon.href = nextTheme === "dark" ? darkFavicon : lightFavicon;
-      });
-    }
   }
 
   return (
